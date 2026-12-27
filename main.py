@@ -13,7 +13,7 @@ clock = pygame.time.Clock()
 #assets
 car_crash = pygame.mixer.Sound("assets/car_crash.ogg")
 pygame.mixer.music.load("assets/car_driving.ogg")
-pygame.mixer.music.set_volume(0.4)
+pygame.mixer.music.set_volume(0.2)
 pygame.mixer.music.play(-1)
 player_car = pygame.image.load("assets/player-car.png").convert_alpha()
 car_images = {
