@@ -26,6 +26,12 @@ car_images = {
 restart_but = pygame.Rect(120, 205, 165, 40)
 quit_but = pygame.Rect(120, 255, 165, 40)
 
+#mobile buttons
+up_but = pygame.Rect(180, 500, 40, 40)
+down_but = pygame.Rect(180, 550, 40, 40)
+left_but = pygame.Rect(130, 550, 40, 40)
+right_but = pygame.Rect(230, 550, 40, 40)
+
 #player:
 player = pygame.Rect(175, 500, 40, 50)
 alive = True
@@ -103,6 +109,20 @@ async def main():
             if keys[pygame.K_a]:
                 player.x -= 4.5
 
+            mouse = pygame.mouse.get_pressed()
+            touch = pygame.mouse.get_pos()
+
+            if mouse[0]:
+                if up_but.collidepoint(touch):
+                    player.y -= 4.5
+                if down_but.collidepoint(touch):
+                    player.y += 4.5
+                if left_but.collidepoint(touch):
+                    player.x -= 4.5
+                if right_but.collidepoint(touch):
+                    player.x += 4.5
+
+
             #collisions:
             if player.colliderect(bushl):
                 player.x = 50
@@ -166,6 +186,19 @@ async def main():
             qfont = pygame.font.SysFont(None, 40)
             qtext = qfont.render("QUIT", True, "white")
             screen.blit(qtext, (165, 265))
+
+        #draw mobile controls
+        pygame.draw.rect(screen, "gray", up_but)
+        pygame.draw.rect(screen, "gray", down_but)
+        pygame.draw.rect(screen, "gray", left_but)
+        pygame.draw.rect(screen, "gray", right_but)
+
+        font = pygame.font.SysFont(None, 40)
+
+        screen.blit(font.render("^", True, "white"), (192.5, 510))
+        screen.blit(font.render("v", True, "white"), (192.5, 555))
+        screen.blit(font.render("<", True, "white"), (142.5, 555))
+        screen.blit(font.render(">", True, "white"), (242.5, 555))
 
         pygame.display.flip()
 
