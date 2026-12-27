@@ -70,6 +70,7 @@ async def main():
                     win = False
                     alive_timer = 0
                     spawn_timer = 0
+                    pygame.mixer.music.set_volume(0.2)
                     pygame.mixer.music.play(-1)
 
                 if quit_but.collidepoint(event.pos):
