@@ -119,10 +119,10 @@ window.TrafficRun.setupUsername = function() {
     input.style.position = "fixed";
     input.style.zIndex = "9999";
     input.style.fontSize = "16px";
-    input.style.background = "transparent";
-    input.style.color = "transparent";
-    input.style.caretColor = "transparent";
-    input.style.border = "none";
+    input.style.background = "white";
+    input.style.color = "black";
+    input.style.caretColor = "black";
+    input.style.border = "2px solid red";
     input.style.outline = "none";
     input.style.padding = "0";
 
