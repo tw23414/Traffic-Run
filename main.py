@@ -221,7 +221,9 @@ async def main():
     show_leaderboard = False
     leaderboard_button = pygame.Rect(100, 430, 200, 50)
     back_button = pygame.Rect(100, 450, 200, 50)
-    pygame.key.start_text_input()
+    if sys.platform != "emscripten":
+        pygame.key.start_text_input()
+        
     global alive, alive_timer, spawn_timer
 
     running = True
