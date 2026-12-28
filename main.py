@@ -454,6 +454,8 @@ async def main():
 
         pygame.display.flip()
 
+        fps = clock.get_fps()
+        print("FPS:", fps)
         clock.tick(60)
         await asyncio.sleep(0)
 
