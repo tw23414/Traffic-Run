@@ -98,8 +98,71 @@ window.TrafficRun.request = function * (method, url, key, body) {
 };
 """
 
+USERNAME_BRIDGE = """
+window.TrafficRun = window.TrafficRun || {};
+
+window.TrafficRun.setupUsername = function() {
+    if (window.TrafficRun.usernameInput) return;
+
+    const canvas = document.querySelector("canvas");
+    if (!canvas) {
+        setTimeout(window.TrafficRun.setupUsername, 250);
+        return;
+    }
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 16;
+    input.autocomplete = "off";
+    input.spellcheck = false;
+
+    input.style.position = "fixed";
+    input.style.zIndex = "9999";
+    input.style.fontSize = "16px";
+    input.style.background = "transparent";
+    input.style.color = "transparent";
+    input.style.caretColor = "transparent";
+    input.style.border = "none";
+    input.style.outline = "none";
+    input.style.padding = "0";
+
+    function position() {
+        const r = canvas.getBoundingClientRect();
+        input.style.left = (r.left + r.width * 70 / 400) + "px";
+        input.style.top = (r.top + r.height * 440 / 600) + "px";
+        input.style.width = (r.width * 260 / 400) + "px";
+        input.style.height = (r.height * 45 / 600) + "px";
+    }
+
+    position();
+    window.addEventListener("resize", position);
+    document.body.appendChild(input);
+
+    window.TrafficRun.usernameInput = input;
+    window.TrafficRun.usernameEnter = false;
+
+    input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            window.TrafficRun.usernameEnter = true;
+            input.blur();
+        }
+    });
+};
+
+window.TrafficRun.getUsername = function() {
+    return window.TrafficRun.usernameInput
+        ? window.TrafficRun.usernameInput.value : "";
+};
+"""
+
 if sys.platform == "emscripten":
     platform.window.eval(FETCH_BRIDGE)
+    platform.window.eval(USERNAME_BRIDGE)
+    platform.window.eval("""
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    window.TrafficRun.setupUsername();
+}
+""")
 
 #platform.window.eval(FETCH_BRIDGE)
 
@@ -162,6 +225,16 @@ async def main():
     leaderboard = await get_leaderboard()
 
     while running:
+        if menu and sys.platform == "emscripten" and platform.window.TrafficRun.usernameInput:
+            username = str(platform.window.TrafficRun.getUsername())
+
+            if platform.window.TrafficRun.usernameEnter:
+                if username.strip():
+                    menu = False
+                    pygame.key.stop_text_input()
+
+                platform.window.TrafficRun.usernameEnter = False
+                
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
