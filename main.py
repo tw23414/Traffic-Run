@@ -138,8 +138,8 @@ window.TrafficRun.setupUsername = function() {
     window.addEventListener("resize", position);
     document.body.appendChild(input);
 
-    input.addEventListener("pointerdown", function() {
-            input.focus();
+    input.addEventListener("input", function() {
+            console.log("Username:", input.value);
     });
 
     window.TrafficRun.usernameInput = input;
