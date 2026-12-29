@@ -32,12 +32,6 @@ car_images = {
 restart_but = pygame.Rect(120, 205, 165, 40)
 quit_but = pygame.Rect(120, 255, 165, 40)
 
-#mobile buttons
-up_but = pygame.Rect(180, 500, 40, 40)
-down_but = pygame.Rect(180, 550, 40, 40)
-left_but = pygame.Rect(130, 550, 40, 40)
-right_but = pygame.Rect(230, 550, 40, 40)
-
 #player:
 player = pygame.Rect(175, 500, 40, 50)
 alive = True
@@ -98,75 +92,8 @@ window.TrafficRun.request = function * (method, url, key, body) {
 };
 """
 
-USERNAME_BRIDGE = """
-window.TrafficRun = window.TrafficRun || {};
-
-window.TrafficRun.setupUsername = function() {
-    if (window.TrafficRun.usernameInput) return;
-
-    const canvas = document.querySelector("canvas");
-    if (!canvas) {
-        setTimeout(window.TrafficRun.setupUsername, 250);
-        return;
-    }
-
-    const input = document.createElement("input");
-    input.type = "text";
-    input.maxLength = 16;
-    input.autocomplete = "off";
-    input.spellcheck = false;
-
-    input.style.position = "fixed";
-    input.style.zIndex = "9999";
-    input.style.fontSize = "16px";
-    input.style.background = "white";
-    input.style.color = "black";
-    input.style.caretColor = "black";
-    input.style.border = "2px solid red";
-    input.style.outline = "none";
-    input.style.padding = "0";
-
-    function position() {
-        const r = canvas.getBoundingClientRect();
-        input.style.left = (r.left + r.width * 70 / 400) + "px";
-        input.style.top = (r.top + r.height * 440 / 600) + "px";
-        input.style.width = (r.width * 260 / 400) + "px";
-        input.style.height = (r.height * 45 / 600) + "px";
-    }
-
-    position();
-    window.addEventListener("resize", position);
-    document.body.appendChild(input);
-
-    input.addEventListener("input", function() {
-            console.log("Username:", input.value);
-    });
-
-    window.TrafficRun.usernameInput = input;
-    window.TrafficRun.usernameEnter = false;
-
-    input.addEventListener("keydown", function(event) {
-        if (event.key === "Enter") {
-            window.TrafficRun.usernameEnter = true;
-            input.blur();
-        }
-    });
-};
-
-window.TrafficRun.getUsername = function() {
-    return window.TrafficRun.usernameInput
-        ? window.TrafficRun.usernameInput.value : "";
-};
-"""
-
 if sys.platform == "emscripten":
     platform.window.eval(FETCH_BRIDGE)
-    platform.window.eval(USERNAME_BRIDGE)
-    platform.window.eval("""
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    window.TrafficRun.setupUsername();
-}
-""")
 
 #platform.window.eval(FETCH_BRIDGE)
 
@@ -221,8 +148,7 @@ async def main():
     show_leaderboard = False
     leaderboard_button = pygame.Rect(100, 430, 200, 50)
     back_button = pygame.Rect(100, 450, 200, 50)
-    if sys.platform != "emscripten":
-        pygame.key.start_text_input()
+    pygame.key.start_text_input()
         
     global alive, alive_timer, spawn_timer
 
@@ -231,16 +157,6 @@ async def main():
     leaderboard = await get_leaderboard()
 
     while running:
-        if menu and sys.platform == "emscripten" and platform.window.TrafficRun.usernameInput:
-            username = str(platform.window.TrafficRun.getUsername())
-
-            if platform.window.TrafficRun.usernameEnter:
-                if username.strip():
-                    menu = False
-                    pygame.key.stop_text_input()
-
-                platform.window.TrafficRun.usernameEnter = False
-                
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -318,20 +234,6 @@ async def main():
             if keys[pygame.K_a]:
                 player.x -= 4.5
 
-            mouse = pygame.mouse.get_pressed()
-            touch = pygame.mouse.get_pos()
-
-            if mouse[0]:
-                if up_but.collidepoint(touch):
-                    player.y -= 4.5
-                if down_but.collidepoint(touch):
-                    player.y += 4.5
-                if left_but.collidepoint(touch):
-                    player.x -= 4.5
-                if right_but.collidepoint(touch):
-                    player.x += 4.5
-
-
             #collisions:
             if player.colliderect(bushl):
                 player.x = 50
@@ -384,7 +286,6 @@ async def main():
             screen.blit(font.render(username + "|", True, "white"), (80, 450))
             screen.blit(font.render("Press ENTER to play", True, "lightgray"), (105, 510))
 
-
         # GAME
         elif alive:
             screen.fill((50, 50, 60))
@@ -400,20 +301,8 @@ async def main():
 
             screen.blit(player_car, player)
 
-            pygame.draw.rect(screen, "gray", up_but)
-            pygame.draw.rect(screen, "gray", down_but)
-            pygame.draw.rect(screen, "gray", left_but)
-            pygame.draw.rect(screen, "gray", right_but)
-
-            font = pygame.font.SysFont(None, 40)
-            screen.blit(font.render("^", True, "white"), (192, 510))
-            screen.blit(font.render("v", True, "white"), (192, 555))
-            screen.blit(font.render("<", True, "white"), (142, 555))
-            screen.blit(font.render(">", True, "white"), (242, 555))
-
             sfont = pygame.font.SysFont(None, 30)
             screen.blit(sfont.render(f"Time: {alive_timer // 60}", True, "white"), (290, 10))
-
 
         # GAME OVER
         elif not show_leaderboard:
@@ -454,8 +343,6 @@ async def main():
 
         pygame.display.flip()
 
-        fps = clock.get_fps()
-        print("FPS:", fps)
         clock.tick(60)
         await asyncio.sleep(0)
 
